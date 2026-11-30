@@ -1,0 +1,37 @@
+{
+  "acceptance_conditions": [
+    "Verify the owner-selected v22 draft, review and export under the pinned product receiver, then recover the original result."
+  ],
+  "allowed_effects": [
+    "linkedin.backbone.draft-readback.v1"
+  ],
+  "authority_paths": [
+    "README.md"
+  ],
+  "current_work_refs": [
+    "CURRENT_WORK_PACKET.md",
+    ".programstart/operations/linkedin-draft-readback.json"
+  ],
+  "evidence_requirements": [
+    "Return the bound original request, input and product receipt digests."
+  ],
+  "execution_mode": "Existing product; scoped read-only backbone intake",
+  "invalidation_triggers": [
+    "Owner decision, product fingerprint, sealed input, binding or installed admission changed."
+  ],
+  "mutable_surfaces": [],
+  "owning_repository": "GrahamArdent/LinkedIn_Generator",
+  "prohibited_effects": [
+    "Generate, edit or publish content through this readback.",
+    "Access credentials, invoke providers, or modify the product store."
+  ],
+  "project_name": "LinkedIn Generator",
+  "read_only_surfaces": [
+    {
+      "consequential": false,
+      "identifier": "GrahamArdent/LinkedIn_Generator",
+      "surface_type": "repository"
+    }
+  ],
+  "schema_version": "programstart.owner-authority.v1"
+}
