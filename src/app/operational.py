@@ -566,6 +566,47 @@ class Application:
         from .image_rendering import image_bytes
         return image_bytes(self,job,intent_sha256)
 
+    def review_preview(self, item_id, *, expected_brief, expected_text):
+        item = self.store.writing(item_id)
+        current = item['current_text']
+        if not current:
+            raise ValueError('NO_WORKING_TEXT')
+        if (type(expected_brief) is not int or type(expected_text) is not int
+                or item['brief_revision'] != expected_brief
+                or current['brief_revision'] != expected_brief
+                or current['version'] != expected_text):
+            raise ValueError('STALE_WRITING_VERSION')
+        if text_hash(current['body']) != current['content_sha256']:
+            raise ValueError('TEXT_DIGEST_MISMATCH')
+
+        # Only expose public references actually present in the preparation
+        # for this generated version. A manual edit does not inherit them.
+        preparation = self.store.stage(current['attempt'], 'preparation') if current['attempt'] else None
+        prepared_evidence = preparation['request']['evidence'] if preparation else []
+        sources = [{'title': source['title'], 'url': source['url']}
+                   for source in prepared_evidence if source.get('url')]
+        payload = {
+            'schema_version': 1,
+            'kind': 'linkedin_text_review_preview',
+            'state': 'preview',
+            'item_id': item_id,
+            'brief_revision': expected_brief,
+            'text_version': expected_text,
+            'parent_text_version': current['parent'],
+            'text': current['body'],
+            'text_sha256': current['content_sha256'],
+            'text_origin': 'generated' if current['attempt'] else 'manual',
+            'source_attempt': current['attempt'],
+            'preparation_sources': sources,
+            'review_status': current['review_status'],
+            'visual_asset': None,
+            'destination': None,
+            'scheduled_at': None,
+            'publication_enabled': False,
+            'publication_approved': False,
+        }
+        return {**payload, 'preview_sha256': sha(payload)}
+
     def export(self,job):
         if self.store.writing_exists(job):
             item=self.store.writing(job);current=item['current_text']

@@ -1,3 +1,11 @@
+# Current continuation — LinkedIn review preview
+
+The [existing evidence and continuation](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) selects the single active checkpoint and governing pair. Revision 1.13 starts in §2B W6–W7 with an isolated, unapproved text-only preview. Dedication owns acceptance into review and any later scheduling or delivery. The preview carries no publication permission.
+
+The E24 notes below are historical. E27 closes the fixed v22 exercise within its digest-only scope. Do not use the former pointer for another dispatch.
+
+---
+
 # Current continuation — E24 installed discovery recovery
 
 The [existing evidence](https://chatgpt.com/library?file_id=libfile_097a4d86d13481919f4da713ac1b8723&account_id=personal) is the sole continuation for revision 1.12. App release PR #67 is installed on the Execution Node at `5b5a398b1a1ddaea91034c60e3dcb2ba4db352cf`. PR #64 and the installed discovery recovery reached their verified exits. The selected calendar item has a reviewable draft at version 25. E23 retains the original cold hold and E24 records the successful staged recovery.

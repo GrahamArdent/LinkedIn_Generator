@@ -52,7 +52,7 @@ def main():
     p=argparse.ArgumentParser(description='Graham local authoring: create → review → feedback → export. No publication command.')
     p.add_argument('--data-root',type=Path,default=Path(os.environ.get('LINKEDIN_DATA_ROOT',str(Path.home()/'.local/share/graham-linkedin'))))
     p.add_argument('--config',type=Path,default=Path(os.environ['LINKEDIN_CONFIG']) if os.environ.get('LINKEDIN_CONFIG') else None)
-    p.add_argument('action',choices=['init','save-idea','draft','recheck','create','status','list','show','resume','feedback','edit','activate-voice','voices','export','backup','import','serve','image-prepare','image-render','image-export'])
+    p.add_argument('action',choices=['init','save-idea','draft','recheck','create','status','list','show','resume','feedback','edit','activate-voice','voices','export','review-preview','backup','import','serve','image-prepare','image-render','image-export'])
     p.add_argument('--expected-brief',type=int);p.add_argument('--expected-text',type=int);p.add_argument('--attempt');p.add_argument('--experiment')
     p.add_argument('--new-budget',action='store_true');p.add_argument('--parent');p.add_argument('--id');p.add_argument('--topic');p.add_argument('--url',action='append',default=[]);p.add_argument('--notes',default='')
     p.add_argument('--voice',default='concise_challenger');p.add_argument('--narrative',choices=['literal','symbolic'])
@@ -65,7 +65,7 @@ def main():
         d=json.loads(args.config.read_bytes());cfg=CodexConfig(**{**d,'resume_root':Path(d['resume_root']),'python':Path(d['python'])})
     app=Application(store,cfg)
     if args.action in ('save-idea','draft') and not args.id and args.topic:args.id='graham-'+__import__('uuid').uuid4().hex
-    if args.action in ('save-idea','draft','recheck','status','show','resume','feedback','edit','activate-voice','export','create','image-prepare','image-render','image-export') and not args.id:p.error('action needs --id')
+    if args.action in ('save-idea','draft','recheck','status','show','resume','feedback','edit','activate-voice','export','review-preview','create','image-prepare','image-render','image-export') and not args.id:p.error('action needs --id')
     if args.action=='init':result={'status':'initialized','data_root':str(store.root)}
     elif args.action=='list':result=store.writing_list()+[app.show(r['id']) for r in store.list()]
     elif args.action in ('show','status'):result=app.show(args.id)
@@ -90,6 +90,10 @@ def main():
     elif args.action=='activate-voice':result=app.activate_voice(args.id,args.hash,expected_brief=args.expected_brief,expected_text=args.expected_text)
     elif args.action=='voices':
         result={'catalogue':json.loads((Path(__file__).resolve().parents[1]/'config/writing_voices.json').read_bytes()),'active_examples':app.active_voice()}
+    elif args.action=='review-preview':
+        if args.expected_brief is None or args.expected_text is None:
+            p.error('review-preview needs --expected-brief and --expected-text')
+        result=app.review_preview(args.id, expected_brief=args.expected_brief, expected_text=args.expected_text)
     elif args.action=='export':
         result=app.export(args.id)
         if args.path:
