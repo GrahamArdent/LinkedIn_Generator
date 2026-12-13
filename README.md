@@ -44,7 +44,7 @@ These assets are being assessed individually. Existing code is neither discarded
 
 PROGRAMSTART is adopted in **Mode C** as methodology only. LinkedIn Generator remains the owner of its product implementation and project-specific authority.
 
-`CURRENT_WORK_PACKET.md` is the current bounded execution packet. Do not create a competing Master Game Plan merely to continue an in-flight slice.
+`CURRENT_WORK_PACKET.md` routes to the sole evidence’s active checkpoint and saved revision 1.13 pair. Historical E24 dispatch notes are not the current assignment. Do not create a competing Master Game Plan merely to continue an in-flight slice.
 
 ## Current Graham workflow
 
