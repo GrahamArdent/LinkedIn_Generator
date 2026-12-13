@@ -69,7 +69,7 @@ if(localStorage.getItem('graham-job')){el('job').value=localStorage.getItem('gra
 </script></body></html>'''
 
 
-def handler(app,token):
+def handler(app,token,review_adapter=None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def send(self,value,status=200,html=False):
@@ -84,6 +84,7 @@ def handler(app,token):
             parsed=urlsplit(self.path);query=parse_qs(parsed.query)
             try:
                 if parsed.path=='/':return self.send(PAGE.replace('TOKEN',json.dumps(token)),html=True)
+                if parsed.path=='/api/feedback-recommendations':return self.send(app.feedback_recommendations())
                 if parsed.path=='/api/list':return self.send(app.store.writing_list()+[app.show(r['id']) for r in app.store.list()])
                 if parsed.path=='/api/job':return self.send(app.show(query.get('id',[''])[0]))
                 if parsed.path=='/api/export':return self.send(app.export(query.get('id',[''])[0]))
@@ -93,6 +94,22 @@ def handler(app,token):
                 self.send({'error':'NOT_FOUND'},404)
             except Exception as exc:self.send({'error':str(exc)},400)
         def do_POST(self):
+            if self.path in ('/api/dedication-review','/api/dedication-feedback'):
+                # Separate bearer-authenticated adapter, never the local authoring
+                # token. No CORS, arbitrary upstream URL, or unauthenticated write.
+                try:
+                    if not self.valid_host() or self.headers.get('Origin') or review_adapter is None:
+                        return self.send({'error':'REVIEW_ROUTE_DISABLED'},403)
+                    length=int(self.headers.get('Content-Length','0'))
+                    if not 0 < length <= 8192:raise ValueError('INVALID_REVIEW_REQUEST')
+                    d=json.loads(self.rfile.read(length))
+                    auth=self.headers.get('Authorization','')
+                    if not auth.startswith('Bearer '):raise ValueError('AUTH_REQUIRED')
+                    args=(auth[7:],d['account_id'],d['preview_sha256'])
+                    result=(review_adapter.open(*args) if self.path=='/api/dedication-review'
+                            else review_adapter.feedback(*args,d['feedback']))
+                    return self.send(result)
+                except Exception as exc:return self.send({'error':str(exc)},409)
             if not self.valid_host() or not secrets.compare_digest(self.headers.get('X-Local-Token',''),token):return self.send({'error':'LOCAL_TOKEN_REQUIRED'},403)
             origin=self.headers.get('Origin')
             if origin and origin not in ('http://127.0.0.1:'+str(self.server.server_port),'http://localhost:'+str(self.server.server_port)):return self.send({'error':'INVALID_ORIGIN'},403)
@@ -116,6 +133,12 @@ def handler(app,token):
 
 
 def serve(app,port=8765):
-    server=HTTPServer(('127.0.0.1',port),handler(app,secrets.token_urlsafe(32)))
+    import os
+    adapter=None
+    if os.environ.get('LINKEDIN_REVIEW_BACKEND'):
+        from .dedication_review import ReviewAdapter
+        adapter=ReviewAdapter(app,os.environ['LINKEDIN_REVIEW_BACKEND'],
+                              os.environ['LINKEDIN_REVIEW_ACCOUNT'],os.environ['LINKEDIN_REVIEW_PUBLISHABLE_KEY'])
+    server=HTTPServer(('127.0.0.1',port),handler(app,secrets.token_urlsafe(32),adapter))
     print('Graham authoring at http://127.0.0.1:'+str(server.server_port),flush=True)
     server.serve_forever()

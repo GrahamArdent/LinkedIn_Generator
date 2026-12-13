@@ -476,7 +476,7 @@ class Application:
         if self.store.writing_exists(job):
             item=self.store.writing(job);current=item['current_text']
             if not current or data.get('candidate_hash')!=current['content_sha256']:raise ValueError('STALE_CANDIDATE')
-            allowed={'candidate_hash','preference','decision','reasons','note','voice','construction','usefulness','factual_limits','editing_minutes','approve_voice_example','test_only','brief_revision','text_version'}
+            allowed={'candidate_hash','preference','decision','reasons','note','voice','construction','usefulness','factual_limits','editing_minutes','approve_voice_example','test_only','brief_revision','text_version','submission_id','reviewer_account','review_receipt_id','review_package_sha256'}
             if set(data)-allowed or data.get('decision') not in (None,'keep','light','structural','reject'):raise ValueError('INVALID_FEEDBACK')
             if data.get('approve_voice_example') not in (None,True,False) or type(data.get('approve_voice_example',False)) is not bool:raise ValueError('INVALID_FEEDBACK')
             if data.get('editing_minutes') is not None and (type(data['editing_minutes']) not in (int,float) or not 0<=data['editing_minutes']<10000):raise ValueError('INVALID_FEEDBACK')
@@ -565,6 +565,22 @@ class Application:
     def image_bytes(self,job,intent_sha256):
         from .image_rendering import image_bytes
         return image_bytes(self,job,intent_sha256)
+
+    def feedback_recommendations(self, *, include_test=False):
+        # Explicit optional observations, never activated voice examples or
+        # instructions that can block a new brief. Preserve the exact source.
+        result=[]
+        for item in self.store.writing_list():
+            for event in item['events']:
+                data=event['payload']
+                if (event['kind']=='feedback' and data.get('reviewer_account')
+                        and data.get('note') and (include_test or not data.get('test_only'))):
+                    result.append({'recommendation':data['note'],'optional':True,
+                                   'source':{'item_id':item['id'],**{k:data[k] for k in
+                                       ('brief_revision','text_version','candidate_hash','reviewer_account',
+                                        'review_receipt_id','review_package_sha256','submission_id')}},
+                                   'test_only':bool(data.get('test_only'))})
+        return result
 
     def review_preview(self, item_id, *, expected_brief, expected_text):
         item = self.store.writing(item_id)
