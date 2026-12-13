@@ -1,10 +1,10 @@
 # Current continuation — LinkedIn workflow rectification
 
-The [sole evidence and continuation](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) selects the single active checkpoint, exact saved pair and RESUME_AT. Revision 1.13 governs §2B. E32 is the verified activation basis for this pointer correction; reconcile any newer verified checkpoint in that same evidence before acting.
+The [saved execution prompt](https://chatgpt.com/library?file_id=libfile_fde3_f-8b5eb287b270819183b9fd73e627362b_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) is the entry point. It links the existing game plan and [sole evidence and continuation](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal), whose Active Checkpoint selects the current pair and one RESUME_AT. E33/revision 1.14 records recovered implementation and successful original isolated integration run 49046849488. A newer verified checkpoint in that same evidence takes precedence.
 
-Continue W6/W8 from the exact E30 package and the recorded one-action review candidate, with authenticated receipt admission/recovery and an authoritative Generator current-selection check. Reuse E30/E31/E32 proof within scope. Preserve both E30 drafts, manual attribution, lineage, original receipt identity and version protection. Keep publishing disabled, apply the separate render spend gate and defer physical S23 acceptance. Independently eligible W1–W5/W7 remains in scope.
+Execute plan §2B.1: qualify the coherent preview-only W6/W8 operational release. Reuse Generator #71, Dedication #59's receiver and the separate feat/linkedin-current-review Android candidate. Resolve the current owner release path, Career compatibility, trusted review origin, configured artifacts and data-compatible rollback before consequences. Do not repeat general recovery, recreate E30 or rerun passed isolated proof without an invalidator. Source and CI proof are not installed production or human acceptance.
 
-E24 and its revision 1.12 dispatch assignment below are historical. Do not dispatch from them. This documentation correction installs no candidate code and grants no new operational permission.
+Keep publication and scheduling disabled, preserve rendering spend gates and defer physical S23 acceptance. The evidence owns exact source/receipt identities, current limits and remaining W1–W8 work. This documentation correction installs no candidate code and grants no new permission. Everything below is historical, including nested headings and old RESUME_AT statements; none selects another executor.
 
 ---
 
