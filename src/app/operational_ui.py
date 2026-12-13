@@ -18,7 +18,7 @@ PAGE='''<!doctype html><html><head><meta name="viewport" content="width=device-w
 <details id="revisiondetail" hidden><summary>Compare this edit with its parent</summary><p>Which passage carries the author’s point? What can the reader do with the new ending?</p><pre id="parentbody"></pre><pre id="childbody"></pre></details>
 <pre id="editorialreview" hidden></pre>
 <label>Human revision<textarea id="edit"></textarea></label><button id="saveedit">Save revision (invalidates reviews and visuals)</button>
-<button id="activate">Activate explicitly approved voice example</button><button id="export">Export current writing</button>
+<button id="dedicationreview">Review in Dedication</button>\n<button id="activate">Activate explicitly approved voice example</button><button id="export">Export current writing</button>
 <div id="items"></div><details><summary>Provenance and history</summary><pre id="details"></pre></details>
 <script>
 let currentItem=null;let attempt=null;const token=TOKEN;const el=id=>document.getElementById(id);
@@ -64,12 +64,12 @@ el('recheck').onclick=async()=>{if(currentItem?.current_text){await action('rech
 el('show').onclick=()=>call('/api/job?id='+encodeURIComponent(el('job').value));el('resume').onclick=async()=>{await action(currentItem?'resume-writing':'resume');await actionRead();};
 el('savefeedback').onclick=()=>{const d={candidate_hash:el('hash').value,note:el('note').value,...(currentItem?{brief_revision:currentItem.brief_revision,text_version:currentItem.current_text?.version}:{})};if(el('decision').value)d.decision=el('decision').value;if(el('preference').value)d.preference=el('preference').value;if(el('minutes').value!=='')d.editing_minutes=Number(el('minutes').value);if(el('voiceapproval').checked)d.approve_voice_example=true;action('feedback',{data:d})};
 el('saveedit').onclick=()=>action('edit',{text:el('edit').value,...(currentItem?{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text?.version??null}:{})}).then(v=>{if(v&&!v.error)actionRead();else el('status').textContent='Save conflict: your unsaved edit is retained. Reopen separately to compare.'});el('activate').onclick=()=>action('activate-voice',{hash:el('hash').value,...(currentItem?{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text?.version}:{})});
-el('export').onclick=async()=>{const v=await call('/api/export?id='+encodeURIComponent(el('job').value));if(v.text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.text],{type:'text/markdown'}));a.download=v.manifest.selected_hash+'.md';a.click();URL.revokeObjectURL(a.href)}};
+el('dedicationreview').onclick=async()=>{if(!currentItem?.current_text)return;const v=await action('dedication-link',{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text.version});if(v.review_link)window.location.href=v.review_link;};\nel('export').onclick=async()=>{const v=await call('/api/export?id='+encodeURIComponent(el('job').value));if(v.text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.text],{type:'text/markdown'}));a.download=v.manifest.selected_hash+'.md';a.click();URL.revokeObjectURL(a.href)}};
 if(localStorage.getItem('graham-job')){el('job').value=localStorage.getItem('graham-job');call('/api/job?id='+encodeURIComponent(el('job').value))}
 </script></body></html>'''
 
 
-def handler(app,token):
+def handler(app,token,review_adapter=None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def send(self,value,status=200,html=False):
@@ -84,6 +84,7 @@ def handler(app,token):
             parsed=urlsplit(self.path);query=parse_qs(parsed.query)
             try:
                 if parsed.path=='/':return self.send(PAGE.replace('TOKEN',json.dumps(token)),html=True)
+                if parsed.path=='/api/feedback-recommendations':return self.send(app.feedback_recommendations())
                 if parsed.path=='/api/list':return self.send(app.store.writing_list()+[app.show(r['id']) for r in app.store.list()])
                 if parsed.path=='/api/job':return self.send(app.show(query.get('id',[''])[0]))
                 if parsed.path=='/api/export':return self.send(app.export(query.get('id',[''])[0]))
@@ -93,6 +94,22 @@ def handler(app,token):
                 self.send({'error':'NOT_FOUND'},404)
             except Exception as exc:self.send({'error':str(exc)},400)
         def do_POST(self):
+            if self.path in ('/api/dedication-review','/api/dedication-feedback'):
+                # Separate bearer-authenticated adapter, never the local authoring
+                # token. No CORS, arbitrary upstream URL, or unauthenticated write.
+                try:
+                    if not self.valid_host() or self.headers.get('Origin') or review_adapter is None:
+                        return self.send({'error':'REVIEW_ROUTE_DISABLED'},403)
+                    length=int(self.headers.get('Content-Length','0'))
+                    if not 0 < length <= 8192:raise ValueError('INVALID_REVIEW_REQUEST')
+                    d=json.loads(self.rfile.read(length))
+                    auth=self.headers.get('Authorization','')
+                    if not auth.startswith('Bearer '):raise ValueError('AUTH_REQUIRED')
+                    args=(auth[7:],d['account_id'],d['preview_sha256'])
+                    result=(review_adapter.open(*args) if self.path=='/api/dedication-review'
+                            else review_adapter.feedback(*args,d['feedback']))
+                    return self.send(result)
+                except Exception as exc:return self.send({'error':str(exc)},409)
             if not self.valid_host() or not secrets.compare_digest(self.headers.get('X-Local-Token',''),token):return self.send({'error':'LOCAL_TOKEN_REQUIRED'},403)
             origin=self.headers.get('Origin')
             if origin and origin not in ('http://127.0.0.1:'+str(self.server.server_port),'http://localhost:'+str(self.server.server_port)):return self.send({'error':'INVALID_ORIGIN'},403)
@@ -106,6 +123,9 @@ def handler(app,token):
                 elif a=='create':result=app.create(job,d['topic'],urls=d.get('urls',[]),notes=d.get('notes',''),voice=d.get('voice','concise_challenger'),narrative=d.get('narrative','literal'),parent=d.get('parent'),new_budget=d.get('new_budget',False))
                 elif a=='resume-writing':result=app.resume_writing(job)
                 elif a=='resume':result=app.resume(job)
+                elif a=='dedication-link':
+                    if review_adapter is None:raise ValueError('REVIEW_ROUTE_DISABLED')
+                    result=review_adapter.link(job,expected_brief=d['expected_brief'],expected_text=d['expected_text'])
                 elif a=='feedback':result=app.feedback(job,d['data'])
                 elif a=='edit':result=app.edit(job,d['text'],expected_brief=d.get('expected_brief'),expected_text=d.get('expected_text'))
                 elif a=='activate-voice':result=app.activate_voice(job,d['hash'],expected_brief=d.get('expected_brief'),expected_text=d.get('expected_text'))
@@ -116,6 +136,12 @@ def handler(app,token):
 
 
 def serve(app,port=8765):
-    server=HTTPServer(('127.0.0.1',port),handler(app,secrets.token_urlsafe(32)))
+    import os
+    adapter=None
+    if os.environ.get('LINKEDIN_REVIEW_BACKEND'):
+        from .dedication_review import ReviewAdapter
+        adapter=ReviewAdapter(app,os.environ['LINKEDIN_REVIEW_BACKEND'],
+                              os.environ['LINKEDIN_REVIEW_ACCOUNT'],os.environ['LINKEDIN_REVIEW_PUBLISHABLE_KEY'])
+    server=HTTPServer(('127.0.0.1',port),handler(app,secrets.token_urlsafe(32),adapter))
     print('Graham authoring at http://127.0.0.1:'+str(server.server_port),flush=True)
     server.serve_forever()

@@ -130,3 +130,30 @@ This ciphertext depends on this host's systemd credential key and user identity.
 On loss/rebuild, replace the provider token through Replicate rather than
 assuming ciphertext alone is a portable backup. No Infisical identity, secret
 sync, custom encryption algorithm or background service is added.
+
+### Optional current review adapter
+
+The existing loopback `serve` process can bridge a current Generator selection to
+Dedication's canonical preview receipts. Set `LINKEDIN_REVIEW_BACKEND` to the
+trusted Supabase HTTPS origin, `LINKEDIN_REVIEW_ACCOUNT` to the intended UUID and
+`LINKEDIN_REVIEW_PUBLISHABLE_KEY` to that project's public key. The adapter is
+absent unless configured. It validates the phone bearer through the backend auth
+interface, checks the live Generator selection, reads the original receipt, and
+admits only after an authoritative missing-receipt response. Unknown results
+require reopening the same package; no automatic resubmission occurs.
+
+POST `/api/dedication-review` accepts `account_id` and `preview_sha256` with the
+signed-in bearer. The configured backend origin is never a request input. POST
+`/api/dedication-feedback` adds `feedback` containing `submission_id` and `note`
+(and optional editorial `decision`). Feedback remains in Generator's existing
+version-guarded events. Reopening includes the attributed original event. GET
+`/api/feedback-recommendations` returns explicit optional observations with their
+source; it does not apply them or activate voice examples. Fixture observations
+marked `test_only` are excluded from ordinary recommendations.
+
+The Android candidate requires a separately configured trusted review origin.
+No production network path or installation is established by this adapter.
+Direct receipt retrieval remains historical readback, not current-selection
+approval. Publishing and scheduling remain disabled. Disabling the adapter and
+retaining the entire data directory is the rollback; prior releases can still
+read drafts and ignore these additive event fields.

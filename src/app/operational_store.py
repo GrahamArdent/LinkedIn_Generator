@@ -278,5 +278,11 @@ class Store:
         with self.transaction() as con:
             row=con.execute('SELECT * FROM writing_items WHERE id=?',(item,)).fetchone()
             if row is None or row['brief_revision']!=expected_brief or row['current_text']!=expected_text:raise ValueError('STALE_WRITING_VERSION')
+            if value.get('submission_id'):
+                for event in con.execute('SELECT blob FROM writing_events WHERE item=? AND kind=?',(item,kind)):
+                    old=self.read_blob(event['blob'])
+                    if old.get('submission_id')==value['submission_id']:
+                        if old!=value:raise ValueError('FEEDBACK_ID_CONFLICT')
+                        return old
             con.execute('INSERT INTO writing_events(item,kind,blob) VALUES (?,?,?)',(item,kind,self.blob(value)))
         return value
