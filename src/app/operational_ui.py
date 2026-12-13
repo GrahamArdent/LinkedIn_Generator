@@ -18,7 +18,7 @@ PAGE='''<!doctype html><html><head><meta name="viewport" content="width=device-w
 <details id="revisiondetail" hidden><summary>Compare this edit with its parent</summary><p>Which passage carries the author’s point? What can the reader do with the new ending?</p><pre id="parentbody"></pre><pre id="childbody"></pre></details>
 <pre id="editorialreview" hidden></pre>
 <label>Human revision<textarea id="edit"></textarea></label><button id="saveedit">Save revision (invalidates reviews and visuals)</button>
-<button id="activate">Activate explicitly approved voice example</button><button id="export">Export current writing</button>
+<button id="dedicationreview">Review in Dedication</button>\n<button id="activate">Activate explicitly approved voice example</button><button id="export">Export current writing</button>
 <div id="items"></div><details><summary>Provenance and history</summary><pre id="details"></pre></details>
 <script>
 let currentItem=null;let attempt=null;const token=TOKEN;const el=id=>document.getElementById(id);
@@ -64,7 +64,7 @@ el('recheck').onclick=async()=>{if(currentItem?.current_text){await action('rech
 el('show').onclick=()=>call('/api/job?id='+encodeURIComponent(el('job').value));el('resume').onclick=async()=>{await action(currentItem?'resume-writing':'resume');await actionRead();};
 el('savefeedback').onclick=()=>{const d={candidate_hash:el('hash').value,note:el('note').value,...(currentItem?{brief_revision:currentItem.brief_revision,text_version:currentItem.current_text?.version}:{})};if(el('decision').value)d.decision=el('decision').value;if(el('preference').value)d.preference=el('preference').value;if(el('minutes').value!=='')d.editing_minutes=Number(el('minutes').value);if(el('voiceapproval').checked)d.approve_voice_example=true;action('feedback',{data:d})};
 el('saveedit').onclick=()=>action('edit',{text:el('edit').value,...(currentItem?{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text?.version??null}:{})}).then(v=>{if(v&&!v.error)actionRead();else el('status').textContent='Save conflict: your unsaved edit is retained. Reopen separately to compare.'});el('activate').onclick=()=>action('activate-voice',{hash:el('hash').value,...(currentItem?{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text?.version}:{})});
-el('export').onclick=async()=>{const v=await call('/api/export?id='+encodeURIComponent(el('job').value));if(v.text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.text],{type:'text/markdown'}));a.download=v.manifest.selected_hash+'.md';a.click();URL.revokeObjectURL(a.href)}};
+el('dedicationreview').onclick=async()=>{if(!currentItem?.current_text)return;const v=await action('dedication-link',{expected_brief:currentItem.brief_revision,expected_text:currentItem.current_text.version});if(v.review_link)window.location.href=v.review_link;};\nel('export').onclick=async()=>{const v=await call('/api/export?id='+encodeURIComponent(el('job').value));if(v.text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v.text],{type:'text/markdown'}));a.download=v.manifest.selected_hash+'.md';a.click();URL.revokeObjectURL(a.href)}};
 if(localStorage.getItem('graham-job')){el('job').value=localStorage.getItem('graham-job');call('/api/job?id='+encodeURIComponent(el('job').value))}
 </script></body></html>'''
 
@@ -123,6 +123,9 @@ def handler(app,token,review_adapter=None):
                 elif a=='create':result=app.create(job,d['topic'],urls=d.get('urls',[]),notes=d.get('notes',''),voice=d.get('voice','concise_challenger'),narrative=d.get('narrative','literal'),parent=d.get('parent'),new_budget=d.get('new_budget',False))
                 elif a=='resume-writing':result=app.resume_writing(job)
                 elif a=='resume':result=app.resume(job)
+                elif a=='dedication-link':
+                    if review_adapter is None:raise ValueError('REVIEW_ROUTE_DISABLED')
+                    result=review_adapter.link(job,expected_brief=d['expected_brief'],expected_text=d['expected_text'])
                 elif a=='feedback':result=app.feedback(job,d['data'])
                 elif a=='edit':result=app.edit(job,d['text'],expected_brief=d.get('expected_brief'),expected_text=d.get('expected_text'))
                 elif a=='activate-voice':result=app.activate_voice(job,d['hash'],expected_brief=d.get('expected_brief'),expected_text=d.get('expected_text'))

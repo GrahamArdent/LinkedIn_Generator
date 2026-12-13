@@ -37,6 +37,7 @@ def test_auth_current_selection_recovery_feedback_and_unknown(tmp_path):
     threading.Thread(target=server.serve_forever,daemon=True).start()
     def fresh():return ReviewAdapter(Application(Store(store.root),None),'http://127.0.0.1:'+str(server.server_port),OWNER,'key',allow_loopback=True)
     digest=preview['preview_sha256']
+    assert fresh().link('review',expected_brief=1,expected_text=2)['review_link']=='dedication://linkedin-preview/'+OWNER+'/'+digest
     try:
         with pytest.raises(ValueError,match='ACCOUNT_MISMATCH'):fresh().open('wrong',OWNER,digest)
         assert not rows
@@ -59,6 +60,7 @@ def test_auth_current_selection_recovery_feedback_and_unknown(tmp_path):
         with pytest.raises(ValueError,match='FEEDBACK_ID_CONFLICT'):
             fresh().feedback('fixture',OWNER,digest,dict(data,note='Changed'))
         app.edit('review','Later.',expected_brief=1,expected_text=2)
+        with pytest.raises(ValueError,match='STALE_WRITING_VERSION'):fresh().link('review',expected_brief=1,expected_text=2)
         before=len(calls)
         with pytest.raises(ValueError,match='STALE_REVIEW_SELECTION'):fresh().open('fixture',OWNER,digest)
         assert len(calls)==before+1

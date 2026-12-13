@@ -44,6 +44,11 @@ class ReviewAdapter:
         except (OSError, ValueError):
             raise ValueError('REVIEW_RESULT_UNCERTAIN_REOPEN_ORIGINAL') from None
 
+    def link(self, item, *, expected_brief, expected_text):
+        preview=self.app.review_preview(item,expected_brief=expected_brief,expected_text=expected_text)
+        return {'review_link':'dedication://linkedin-preview/'+self.account+'/'+preview['preview_sha256'],
+                'account_id':self.account,'preview_sha256':preview['preview_sha256']}
+
     def authenticate(self, token, account):
         if account != self.account or not token:
             raise ValueError('REVIEW_ACCOUNT_MISMATCH')
