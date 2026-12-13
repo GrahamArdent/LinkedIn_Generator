@@ -1,4 +1,14 @@
-# Current continuation — E24 installed discovery recovery
+# Current continuation — LinkedIn workflow rectification
+
+The [sole evidence and continuation](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) selects the single active checkpoint, exact saved pair and RESUME_AT. Revision 1.13 governs §2B. E32 is the verified activation basis for this pointer correction; reconcile any newer verified checkpoint in that same evidence before acting.
+
+Continue W6/W8 from the exact E30 package and the recorded one-action review candidate, with authenticated receipt admission/recovery and an authoritative Generator current-selection check. Reuse E30/E31/E32 proof within scope. Preserve both E30 drafts, manual attribution, lineage, original receipt identity and version protection. Keep publishing disabled, apply the separate render spend gate and defer physical S23 acceptance. Independently eligible W1–W5/W7 remains in scope.
+
+E24 and its revision 1.12 dispatch assignment below are historical. Do not dispatch from them. This documentation correction installs no candidate code and grants no new operational permission.
+
+---
+
+# Historical continuation — E24 installed discovery recovery
 
 The [existing evidence](https://chatgpt.com/library?file_id=libfile_097a4d86d13481919f4da713ac1b8723&account_id=personal) is the sole continuation for revision 1.12. App release PR #67 is installed on the Execution Node at `5b5a398b1a1ddaea91034c60e3dcb2ba4db352cf`. PR #64 and the installed discovery recovery reached their verified exits. The selected calendar item has a reviewable draft at version 25. E23 retains the original cold hold and E24 records the successful staged recovery.
 
