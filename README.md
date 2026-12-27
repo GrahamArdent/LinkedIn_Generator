@@ -44,7 +44,7 @@ These assets are being assessed individually. Existing code is neither discarded
 
 PROGRAMSTART is adopted in **Mode C** as methodology only. LinkedIn Generator remains the owner of its product implementation and project-specific authority.
 
-`CURRENT_WORK_PACKET.md` routes through the saved execution prompt to the sole evidence’s active checkpoint and bound plan/prompt pair. E33 records recovered isolated integration; the next milestone is preview-only release qualification under plan §2B.1, not another general recovery. Historical E24/E32 assignments are not current. Publication stays disabled and physical S23 acceptance remains deferred. Do not create a competing Master Game Plan merely to continue an in-flight slice.
+`CURRENT_WORK_PACKET.md` routes to the sole saved Evidence Active Checkpoint and its selected plan/prompt pair. E34 / revision 1.15 selects writing and visual presentation for one post. Dedication release qualification, app delivery, notifications, integration development and physical rollout remain paused until the owner explicitly reopens that lane. Editorial acceptance does not itself reopen delivery. E33's recovered source/integration proof remains reusable; its former release assignment is historical. Publication, scheduling and new rendering spend remain gated.
 
 ## Current Graham workflow
 
