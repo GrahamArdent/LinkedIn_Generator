@@ -1,4 +1,14 @@
-# Current continuation — LinkedIn workflow rectification
+# Current continuation — E34 editorial priority; delivery paused
+
+Read the [existing execution prompt](https://chatgpt.com/library?file_id=libfile_fde3_f-8b5eb287b270819183b9fd73e627362b_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) and the single [Evidence Active Checkpoint](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal). Evidence version 57 / E34 / revision 1.15 supersedes E33's next release assignment. Verify the current selected pair and owner checkpoint before acting.
+
+The owner selected writing and visual presentation for one post: establish the subject, compare distinct directions, develop the strongest supported direction and obtain actual editorial acceptance. Dedication release qualification, app delivery, notifications, integration development and physical rollout stay paused until the owner explicitly reopens that lane. Editorial acceptance does not automatically reopen it. Do not publish, schedule or incur new rendering spend.
+
+Reuse E33's recovered source/isolated integration proof. This pointer changes no product code, installed service, provider permission or existing artifact. Recover originals rather than repeating completed work. Everything below is retained history, including nested headings and former RESUME_AT assignments; none selects another executor.
+
+---
+
+# Historical continuation — E33 preview release assignment
 
 The [saved execution prompt](https://chatgpt.com/library?file_id=libfile_fde3_f-8b5eb287b270819183b9fd73e627362b_b2a2be3545e48191a4e5216544ded2e4&account_id=personal) is the entry point. It links the existing game plan and [sole evidence and continuation](https://chatgpt.com/library?file_id=libfile_fde3_f-097a4d86d13481919f4da713ac1b8723_b2a2be3545e48191a4e5216544ded2e4&account_id=personal), whose Active Checkpoint selects the current pair and one RESUME_AT. E33/revision 1.14 records recovered implementation and successful original isolated integration run 49046849488. A newer verified checkpoint in that same evidence takes precedence.
 
